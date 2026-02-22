@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kaleshwar Pandey | Visual Artist</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Inter:wght@300;400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">KP.</div>
+        <ul class="nav-links">
+            <li><a href="#work">Work</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="sr-only">Kaleshwar Pandey</h1>
+            <canvas id="hero-text-canvas"></canvas>
+            <h2 class="subtitle">Motion Graphics Designer</h2>
+            <p class="tagline">Crafting visual experiences with <span class="highlight">After Effects</span>, <span
+                    class="highlight">Premiere Pro</span>, and <span class="highlight">AI</span>.</p>
+            <a href="#work" class="cta-button">View Selected Works</a>
+        </div>
+        <div class="hero-background">
+            <canvas id="bg-canvas"></canvas>
+        </div>
+    </header>
+
+    <!-- Marquee Section -->
+    <div class="marquee-container">
+        <div class="marquee-content">
+            <span>Motion Design — 3D Art — VFX — Creative Direction — Motion Design — 3D Art — VFX — Creative Direction
+                — </span>
+            <span>Motion Design — 3D Art — VFX — Creative Direction — Motion Design — 3D Art — VFX — Creative Direction
+                — </span>
+        </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Case Studies Section -->
+    <section id="work" class="section">
+        <div class="container">
+            <h3 class="section-title">Case Studies</h3>
+            <div class="case-studies">
+
+                <!-- Case Study 1 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>01. Neon Flow</h2>
+                        <p class="case-desc">An interactive particle system simulating organic movement. Particles react
+                            to mouse position, creating a fluid, bioluminescent effect.</p>
+                        <div class="case-steps">
+                            <h4>Implementation Steps</h4>
+                            <ol>
+                                <li><strong>Particle System:</strong> JS class creating 200 particles with random
+                                    velocity.</li>
+                                <li><strong>Interaction:</strong> Mouse events attract particles within a 200px radius.
+                                </li>
+                                <li><strong>Connectivity:</strong> Draw lines between particles when distance &lt;
+                                    100px.</li>
+                                <li><strong>Trail Effect:</strong> Clear canvas with low opacity black to create trails.
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_neon-flow.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/neon-flow.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_neon-flow.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/neon-flow.html?wireframe=true">Hover
+                                to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 2 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>02. Morphing Shapes</h2>
+                        <p class="case-desc">Procedural geometry that oscillates between shapes. Uses sine waves to
+                            distort vertices over time.</p>
+                        <div class="case-steps">
+                            <h4>Implementation Steps</h4>
+                            <ol>
+                                <li><strong>Vertex Calc:</strong> Calculate points on a circle using trigonometry.</li>
+                                <li><strong>Oscillation:</strong> Modulate radius with multiple sine waves based on
+                                    time.</li>
+                                <li><strong>Rendering:</strong> Draw path connecting vertices with HSL color cycling.
+                                </li>
+                                <li><strong>Layering:</strong> Stack multiple shapes with offset rotation.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_morph-shapes.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/morph-shapes.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_morph-shapes.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/morph-shapes.html?wireframe=true">
+                                Hover to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 3 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>03. Cosmic Spiral</h2>
+                        <p class="case-desc">A galaxy simulation using polar coordinates to create spiral arm structures
+                            for thousands of star particles.</p>
+                        <div class="case-steps">
+                            <h4>Implementation Steps</h4>
+                            <ol>
+                                <li><strong>Polar Coords:</strong> Define star position by angle and distance from
+                                    center.</li>
+                                <li><strong>Spiral Logic:</strong> Increase angle based on distance to twist space.</li>
+                                <li><strong>Depth:</strong> Randomize size and opacity to simulate 3D depth field.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_galaxy-particles.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/galaxy-particles.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_galaxy-particles.png" alt="Thumbnail">
+                            <div class="hover-play-hint"
+                                data-iframe-src="projects/galaxy-particles.html?wireframe=true">Hover to Play Animation
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 4 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>04. Digital Rain</h2>
+                        <p class="case-desc">Recreation of the iconic Matrix digital rain effect with a custom
+                            cyan/magenta color palette.</p>
+                        <div class="case-steps">
+                            <h4>Implementation Steps</h4>
+                            <ol>
+                                <li><strong>Grid Setup:</strong> Divide canvas into columns based on font size.</li>
+                                <li><strong>Drop Logic:</strong> Maintain an array of Y-positions for each column.</li>
+                                <li><strong>Character Draw:</strong> Pick random Katakana/Latin char and draw at (X, Y).
+                                </li>
+                                <li><strong>Fade:</strong> Use partial clearRect to create the fading trail.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_matrix-rain.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/matrix-rain.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_matrix-rain.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/matrix-rain.html?wireframe=true">
+                                Hover to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 05 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>05. 3D Rotating Matrix</h2>
+                        <p class="case-desc">A mesmerizing cylindrical field of green cybernetic code raining down in a
+                            rotating 3-dimensional space.</p>
+                        <div class="case-steps">
+                            <h4>Design Concept</h4>
+                            <ol>
+                                <li><strong>Cylindrical Field:</strong> Particles are spawned along the arc of a
+                                    cylinder with random radii and angles.</li>
+                                <li><strong>Perspective Projection:</strong> Points are rotated on the Y-axis and
+                                    dynamically projected into the 2D plane with Z-depth scaling.</li>
+                                <li><strong>Painter's Algorithm:</strong> Array sorting is used every frame to draw far
+                                    items first and near items last, simulating occlusion.</li>
+                                <li><strong>Glitching:</strong> Occasional bright white characters and sudden character
+                                    resets emulate a dense retro-hack aesthetic.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_3d-matrix.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/3d-matrix.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_3d-matrix.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/3d-matrix.html?wireframe=true">
+                                Hover to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 6 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>06. Wave Interference</h2>
+                        <p class="case-desc">Visualization of constructive and destructive interference between multiple
+                            sine waves.</p>
+                        <div class="case-steps">
+                            <h4>Implementation Steps</h4>
+                            <ol>
+                                <li><strong>Wave Func:</strong> Compute Y = sin(x + t) + sin(x*2 + t).</li>
+                                <li><strong>Scanning:</strong> Loop through every pixel on X-axis to find Y.</li>
+                                <li><strong>Color Mapping:</strong> Map amplitude to HSL color spectrum.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_wave-interference.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/wave-interference.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_wave-interference.png" alt="Thumbnail">
+                            <div class="hover-play-hint"
+                                data-iframe-src="projects/wave-interference.html?wireframe=true">Hover to Play Animation
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Case Study 7 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>07. Kinetic Typography</h2>
+                        <p class="case-desc">Text that moves and morphs to convey emotion. A staple of modern motion
+                            branding.</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Type Tool:</strong> Create text layers.</li>
+                                <li><strong>Animate:</strong> Use 'Animate' > 'Position/Rotation' on text layer.</li>
+                                <li><strong>Expression:</strong> Add <code>wiggle(1, 10)</code> to position for organic
+                                    movement.</li>
+                                <li><strong>Refine:</strong> Use Graph Editor to smooth keyframes (F9).</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_kinetic-type.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/kinetic-type.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_kinetic-type.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/kinetic-type.html?wireframe=true">
+                                Hover to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 8 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>08. Lissajous Figures</h2>
+                        <p class="case-desc">Complex harmonic motion created by combining two oscillations.</p>
+                        <div class="case-steps">
+                            <h4>Create in Cavalry</h4>
+                            <ol>
+                                <li><strong>Oscillators:</strong> Create two oscillators with different frequencies.
+                                </li>
+                                <li><strong>Connect:</strong> Link Oscillator 1 to X position, Oscillator 2 to Y.</li>
+                                <li><strong>Duplicator:</strong> Duplicate the shape and offset the phase.</li>
+                                <li><strong>Trail:</strong> Add a 'Trails' behaviour to trace the path.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_lissajous.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/lissajous.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_lissajous.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/lissajous.html?wireframe=true">Hover
+                                to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 9 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>09. Voronoi Patterns</h2>
+                        <p class="case-desc">Cellular patterns found in nature (bubbles, giraffe skin).</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Solid:</strong> Create a new solid layer.</li>
+                                <li><strong>Effect:</strong> Apply 'Cell Pattern' or 'Voronoi'.</li>
+                                <li><strong>Animate:</strong> Keyframe the 'Evolution' or 'Offset'.</li>
+                                <li><strong>Depth:</strong> Duplicate and change scale/opacity for parallax.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_voronoi.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/voronoi.html">Hover to Play Animation
+                            </div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_voronoi.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/voronoi.html?wireframe=true">Hover to
+                                Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 10 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>10. Reaction Diffusion</h2>
+                        <p class="case-desc">Pattern formation simulation based on chemical substance interation.</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Fractal Noise:</strong> Create a high-contrast noise base.</li>
+                                <li><strong>Feedback:</strong> Use 'Echo' or manual frame-blending loop.</li>
+                                <li><strong>Process:</strong> Apply 'Minimax' to erode/dilate.</li>
+                                <li><strong>Vector Blur:</strong> Smear it to create flow.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_reaction-diffusion.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/reaction-diffusion.html">Hover to
+                                Play Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_reaction-diffusion.png" alt="Thumbnail">
+                            <div class="hover-play-hint"
+                                data-iframe-src="projects/reaction-diffusion.html?wireframe=true">Hover to Play
+                                Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 11 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>11. Isometric Grid</h2>
+                        <p class="case-desc">3D illusion using 2D geometry at 30-degree angles.</p>
+                        <div class="case-steps">
+                            <h4>Create in Cavalry</h4>
+                            <ol>
+                                <li><strong>Grid:</strong> Use a Grid Distribution.</li>
+                                <li><strong>Shape:</strong> Create a detailed isometric cube SVG.</li>
+                                <li><strong>Stagger:</strong> Use a Stagger behaviour on Scale or Position Y.</li>
+                                <li><strong>Noise:</strong> Drive the stagger with Simplex Noise.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_isometric-grid.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/isometric-grid.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_isometric-grid.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/isometric-grid.html?wireframe=true">
+                                Hover to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 12 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>12. Glitch Effect</h2>
+                        <p class="case-desc">Digital distortion mimicing data corruption.</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Displacement Map:</strong> Create a 'glitch map' using Fractal Noise
+                                    (Blocky).</li>
+                                <li><strong>Apply:</strong> Use Displacement Map effect on footage, referencing the map.
+                                </li>
+                                <li><strong>RGB Split:</strong> Use 'Shift Channels' on 3 copies (R, G, B) and offset
+                                    position.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_glitch-effect.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/glitch-effect.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_glitch-effect.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/glitch-effect.html?wireframe=true">
+                                Hover to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 13 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>13. Spirograph</h2>
+                        <p class="case-desc">Geometric curves produced by rolling circles.</p>
+                        <div class="case-steps">
+                            <h4>Create in Cavalry</h4>
+                            <ol>
+                                <li><strong>Duplicator:</strong> Create a circle and duplicate it linearly.</li>
+                                <li><strong>Constraint:</strong> Child circle position constrained to parent edge.</li>
+                                <li><strong>Trace:</strong> Add 'Trails' to the final child object.</li>
+                                <li><strong>Variable:</strong> Animate rotation speeds relative to each other.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_spirograph.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/spirograph.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_spirograph.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/spirograph.html?wireframe=true">Hover
+                                to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 14 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>14. Audio Visualizer</h2>
+                        <p class="case-desc">Graphics that react to sound frequencies.</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Effect:</strong> Apply 'Audio Spectrum' to a solid.</li>
+                                <li><strong>Source:</strong> Link 'Audio Layer' to your music file.</li>
+                                <li><strong>Polar:</strong> Use 'Polar Coordinates' to wrap it into a circle.</li>
+                                <li><strong>Glow:</strong> Add 'Deep Glow' or standard 'Glow' for neon look.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_audio-visualizer.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/audio-visualizer.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_audio-visualizer.png" alt="Thumbnail">
+                            <div class="hover-play-hint"
+                                data-iframe-src="projects/audio-visualizer.html?wireframe=true">Hover to Play Animation
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+                <!-- Case Study 15 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>15. Kinetic Typographic Space</h2>
+                        <p class="case-desc">A bold, dynamic typographic wave animation featuring squashing, stretching,
+                            and continuous sine wave displacement.</p>
+                        <div class="case-steps">
+                            <h4>Design Concept</h4>
+                            <ol>
+                                <li><strong>Typography:</strong> Uses strong, wide-set fonts perfect for motion
+                                    stretching.</li>
+                                <li><strong>Sine Displacement:</strong> Vertical layers are individually offset
+                                    horizontally by a time-based sine wave.</li>
+                                <li><strong>Squash & Stretch:</strong> The <code>ctx.scale()</code> function dynamically
+                                    stretches the text based on its phase.</li>
+                                <li><strong>Infinite Scroll:</strong> The Y-axis utilizes modulo math to perfectly loop
+                                    the vertical crawl.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_kinetic-typographic.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/kinetic-typographic.html">Hover to
+                                Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_kinetic-typographic.png" alt="Thumbnail">
+                            <div class="hover-play-hint"
+                                data-iframe-src="projects/kinetic-typographic.html?wireframe=true">Hover
+                                to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 16 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>16. Neon Pulse</h2>
+                        <p class="case-desc">Pulsating concentric neon shapes creating a hypnotic rhythm, simulating
+                            audio-driven scaling.</p>
+                        <div class="case-steps">
+                            <h4>Create in Cavalry</h4>
+                            <ol>
+                                <li><strong>Shape:</strong> Create a basic Polygon or Circle.</li>
+                                <li><strong>Duplicator:</strong> Use a Duplicator to create multiple instances.</li>
+                                <li><strong>Distribution:</strong> Set distribution to 'Scale' to nest them inside each
+                                    other.</li>
+                                <li><strong>Oscillator:</strong> Drive the scale or stroke width with an Oscillator
+                                    behaviour for the pulse.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_neon-pulse.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/neon-pulse.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_neon-pulse.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/neon-pulse.html?wireframe=true">Hover
+                                to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 17 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>17. Particle Text</h2>
+                        <p class="case-desc">Typography that dynamically forms and disperses into thousands of
+                            interactive particles.</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Text Layer:</strong> Create bold typography.</li>
+                                <li><strong>Trapcode Form:</strong> Apply Trapcode Form to a new solid.</li>
+                                <li><strong>Layer Map:</strong> In Form, set your text layer as the 'Layer Map' for
+                                    color and alpha.</li>
+                                <li><strong>Dispersal:</strong> Keyframe the 'Disperse' and 'Fractal Field' settings to
+                                    blow the text apart.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_particle-text.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/particle-text.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_particle-text.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/particle-text.html?wireframe=true">
+                                Hover to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 18 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>18. Plasma Sphere</h2>
+                        <p class="case-desc">A 3D sphere distorted by organic noise, creating a shifting, bioluminescent
+                            plasma orb.</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Fractal Noise:</strong> Generate seamless noise on a square solid.</li>
+                                <li><strong>CC Sphere:</strong> Apply the 'CC Sphere' effect to wrap the noise into 3D
+                                    space.</li>
+                                <li><strong>Displacement:</strong> Use 'Displacement Map' driven by another noise layer
+                                    for physical distortion.</li>
+                                <li><strong>Colorama:</strong> Add 'Colorama' to map the grayscale values to a vibrant
+                                    plasma palette.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_plasma-sphere.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/plasma-sphere.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_plasma-sphere.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/plasma-sphere.html?wireframe=true">
+                                Hover to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 19 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>19. Infinite Geometric Loops</h2>
+                        <p class="case-desc">Procedural rotating geometric shapes interlocking recursively through the
+                            depth of the canvas.</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Shape Layers:</strong> Animate vibrant, slow-moving solid circles
+                                    overlapping each other.</li>
+                                <li><strong>Adjustment Layer:</strong> Place an adjustment layer on top to act as the
+                                    glass.</li>
+                                <li><strong>Gaussian Blur:</strong> Apply high blur to the adjustment layer.</li>
+                                <li><strong>Noise & Bevel:</strong> Add subtle noise and a 'Bevel Alpha' to simulate the
+                                    frosted glass rim.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_glassmorphism-flow.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/glassmorphism-flow.html">Hover to
+                                Play Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_glassmorphism-flow.png" alt="Thumbnail">
+                            <div class="hover-play-hint"
+                                data-iframe-src="projects/glassmorphism-flow.html?wireframe=true">Hover to Play
+                                Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 20 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>20. Fractal Tree</h2>
+                        <p class="case-desc">Procedurally generated recursive branching structure, simulating organic
+                            plant growth and wind.</p>
+                        <div class="case-steps">
+                            <h4>Create in Cavalry</h4>
+                            <ol>
+                                <li><strong>Base Line:</strong> Draw a straight line acting as a branch.</li>
+                                <li><strong>Duplicator:</strong> Place it in a Duplicator and set distribution to
+                                    'Branch'.</li>
+                                <li><strong>Recursion:</strong> Increase the recursion depth to spawn branches on
+                                    branches.</li>
+                                <li><strong>Noise:</strong> Add a Noise modifier to rotation values to simulate wind.
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_fractal-tree.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/fractal-tree.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_fractal-tree.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/fractal-tree.html?wireframe=true">
+                                Hover to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 21 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>21. Concentric Polygon Engine</h2>
+                        <p class="case-desc">A mathematical loop iteration engine producing overlapping concentric
+                            shapes.</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Scanlines:</strong> Overlay a repeating line pattern layer with 'Multiply'
+                                    blend mode.</li>
+                                <li><strong>RGB Split:</strong> Apply 'Shift Channels' to 3 duplicates to separate Red,
+                                    Green, Blue.</li>
+                                <li><strong>Wave Warp:</strong> Add subtle horizontal 'Wave Warp' for analog tape
+                                    tearing.</li>
+                                <li><strong>Glow & Noise:</strong> Apply heavy 'Deep Glow' and a layer of animated
+                                    grain.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_vhs-titles.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/vhs-titles.html">Hover to Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_vhs-titles.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/vhs-titles.html?wireframe=true">Hover
+                                to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 22 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>22. Cybernetic Terrain</h2>
+                        <p class="case-desc">A wireframe synthwave terrain using procedural noise displacement in
+                            isometric perspective.</p>
+                        <div class="case-steps">
+                            <h4>Create in After Effects</h4>
+                            <ol>
+                                <li><strong>Solid Layer:</strong> Create a solid and apply Trapcode Mir or FreeForm Pro.
+                                </li>
+                                <li><strong>Displacement:</strong> Link the Y-axis displacement to an animated Fractal
+                                    Noise layer.</li>
+                                <li><strong>Material:</strong> Change draw mode to 'Wireframe' and color to neon cyan.
+                                </li>
+                                <li><strong>Camera:</strong> Angle the AE 3D camera to achieve an isometric flying
+                                    perspective.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_cybernetic-terrain.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/cybernetic-terrain.html">Hover to
+                                Play Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_cybernetic-terrain.png" alt="Thumbnail">
+                            <div class="hover-play-hint"
+                                data-iframe-src="projects/cybernetic-terrain.html?wireframe=true">Hover to Play
+                                Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case Study 22 -->
+                <div class="case-study-item">
+                    <div class="case-info">
+                        <h2>22. Slow Motion Fractal</h2>
+                        <p class="case-desc">A deep, recursive geometric branching structure animating in super
+                            slow-motion to create a hypnotic, ambient experience.</p>
+                        <div class="case-steps">
+                            <h4>Design Concept</h4>
+                            <ol>
+                                <li><strong>Recursion:</strong> Uses recursive canvas drawing functions to spawn
+                                    branching geometry.</li>
+                                <li><strong>Time Dilution:</strong> Driven by an extremely low mathematical time
+                                    coefficient for a slow, serene rhythm.</li>
+                                <li><strong>Organic Motion:</strong> Branch angles continuously expand and contract
+                                    based on sine waves.</li>
+                                <li><strong>Lighting:</strong> Each depth tier features a unique HSL color index with a
+                                    glowing drop shadow.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="case-visuals">
+                        <div class="visual-container">
+                            <span>Main View</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_fractal-slow-motion.png" alt="Thumbnail">
+                            <div class="hover-play-hint" data-iframe-src="projects/fractal-slow-motion.html">Hover to
+                                Play
+                                Animation</div>
+                        </div>
+                        <div class="visual-container wireframe">
+                            <span>Wireframe</span>
+                            <img class="project-thumbnail" loading="lazy" decoding="async"
+                                src="assets/thumb_fractal-slow-motion.png" alt="Thumbnail">
+                            <div class="hover-play-hint"
+                                data-iframe-src="projects/fractal-slow-motion.html?wireframe=true">Hover
+                                to Play Animation</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="section alt-bg">
+        <div class="container about-container">
+            <div class="about-text">
+                <h3 class="section-title">About Me</h3>
+                <p>I am a passionate Motion Graphics Designer with <strong>4 years of
+                        experience</strong> bringing
+                    stories to life through movement. </p>
+                <p>My toolkit includes industry-standard software like <strong>Adobe After
+                        Effects</strong> and
+                    <strong>Premiere Pro</strong>, augmented by cutting-edge <strong>AI tools</strong>
+                    to push
+                    creative
+                    boundaries.
+                </p>
+            </div>
+            <div class="skills-list">
+                <span class="skill-tag">Motion Design</span>
+                <span class="skill-tag">VFX</span>
+                <span class="skill-tag">Video Editing</span>
+                <span class="skill-tag">3D Composition</span>
+                <span class="skill-tag">Generative AI</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="section">
+        <div class="container center-text">
+            <h3 class="section-title">Let's Collaborate</h3>
+            <p>Available for freelance projects and full-time opportunities.</p>
+            <a href="mailto:kaleshwarpndey@outlook.com" class="contact-link">kaleshwarpndey@outlook.com</a>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 Kaleshwar Pandey. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+    <!-- Full Screen Project Modal -->
+    <div id="project-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-body">
+                <div class="modal-preview">
+                    <iframe id="modal-iframe" src=""></iframe>
+                </div>
+                <div class="modal-details">
+                    <h2 id="modal-title">Project Title</h2>
+                    <div class="modal-meta">
+                        <div id="modal-tools" class="tools-badges"></div>
+                    </div>
+
+                    <div class="modal-storyboard">
+                        <h3>Storyboard (Pre-Production)</h3>
+                        <div class="storyboard-strip" id="modal-storyboard-content">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="modal-description">
+                        <h3>Motive</h3>
+                        <p id="modal-desc">Description goes here.</p>
+                    </div>
+                    <div class="modal-steps">
+                        <h3>Creation Process</h3>
+                        <div id="modal-steps-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

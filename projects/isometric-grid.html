@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Isometric Grid</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000
+        }
+
+        canvas {
+            display: block
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+    <script>
+        const c = document.getElementById('canvas');
+        const ctx = c.getContext('2d');
+        let w, h;
+        function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let t = 0;
+
+        function drawCube(x, y, size, hScale) {
+            const h = size * 0.5; // isometric aspect ratio rough approx
+
+            ctx.beginPath();
+            ctx.moveTo(x, y - size * hScale);
+            ctx.lineTo(x + size, y - size * hScale - h);
+            ctx.lineTo(x + size * 2, y - size * hScale);
+            ctx.lineTo(x + size, y - size * hScale + h);
+            ctx.closePath();
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x, y - size * hScale);
+            ctx.lineTo(x + size, y - size * hScale + h);
+            ctx.lineTo(x + size, y + h);
+            ctx.lineTo(x, y);
+            ctx.closePath();
+            ctx.fillStyle = '#ccc';
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(x + size, y - size * hScale + h);
+            ctx.lineTo(x + size * 2, y - size * hScale);
+            ctx.lineTo(x + size * 2, y);
+            ctx.lineTo(x + size, y + h);
+            ctx.closePath();
+            ctx.fillStyle = '#999';
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        // Simplified 2D grid of diamonds/cubes
+        function animate() {
+            const params = new URLSearchParams(window.location.search);
+            const isWireframe = params.has('wireframe');
+
+            ctx.clearRect(0, 0, w, h);
+
+            const size = 30;
+            const cols = Math.ceil(w / size) + 2;
+            const rows = Math.ceil(h / (size * 0.6)) + 2;
+
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const xPos = (x - y) * size + w / 2;
+                    const yPos = (x + y) * (size * 0.6) - h / 2; // Isometric projection approx
+
+                    const dist = Math.sqrt((xPos - w / 2) ** 2 + (yPos - h / 2) ** 2);
+                    const offset = Math.sin(dist * 0.01 - t) * 20;
+
+                    // Color mapping
+                    // Shifting the hue multiplicator and creating a vibrant, glass-like opacity
+                    const colorHue = (x * 12 + y * 12) + t * 80;
+
+                    if (isWireframe) {
+                        ctx.strokeStyle = '#fff';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(xPos, yPos - offset);
+                        ctx.lineTo(xPos + size, yPos - size * 0.6 - offset);
+                        ctx.lineTo(xPos + size * 2, yPos - offset);
+                        ctx.lineTo(xPos + size, yPos + size * 0.6 - offset);
+                        ctx.closePath();
+                        ctx.stroke();
+                    } else {
+                        // Top Face (Brightest, highly translucent)
+                        const gradTop = ctx.createLinearGradient(xPos, yPos - offset, xPos + size * 2, yPos + size * 0.6 - offset);
+                        gradTop.addColorStop(0, `hsla(${colorHue % 360}, 100%, 75%, 0.5)`);
+                        gradTop.addColorStop(1, `hsla(${(colorHue + 30) % 360}, 100%, 65%, 0.3)`);
+                        ctx.fillStyle = gradTop;
+                        ctx.beginPath();
+                        ctx.moveTo(xPos, yPos - offset);
+                        ctx.lineTo(xPos + size, yPos - size * 0.6 - offset);
+                        ctx.lineTo(xPos + size * 2, yPos - offset);
+                        ctx.lineTo(xPos + size, yPos + size * 0.6 - offset);
+                        ctx.closePath();
+                        ctx.fill();
+
+                        // Side 1 (Mid-tone)
+                        const gradSide1 = ctx.createLinearGradient(xPos, yPos - offset, xPos + size, yPos + size * 0.6 + 40 - offset);
+                        gradSide1.addColorStop(0, `hsla(${colorHue % 360}, 100%, 60%, 0.6)`);
+                        gradSide1.addColorStop(1, `hsla(${(colorHue + 20) % 360}, 100%, 45%, 0.4)`);
+                        ctx.fillStyle = gradSide1;
+                        ctx.beginPath();
+                        ctx.moveTo(xPos, yPos - offset);
+                        ctx.lineTo(xPos + size, yPos + size * 0.6 - offset);
+                        ctx.lineTo(xPos + size, yPos + size * 0.6 + 40 - offset); // Extrude
+                        ctx.lineTo(xPos, yPos + 40 - offset);
+                        ctx.fill();
+
+                        // Side 2 (Darkest tone)
+                        const gradSide2 = ctx.createLinearGradient(xPos + size, yPos - offset, xPos + size * 2, yPos + size * 0.6 + 40 - offset);
+                        gradSide2.addColorStop(0, `hsla(${colorHue % 360}, 100%, 45%, 0.7)`);
+                        gradSide2.addColorStop(1, `hsla(${(colorHue + 15) % 360}, 100%, 25%, 0.6)`);
+                        ctx.fillStyle = gradSide2;
+                        ctx.beginPath();
+                        ctx.moveTo(xPos + size, yPos + size * 0.6 - offset);
+                        ctx.lineTo(xPos + size * 2, yPos - offset);
+                        ctx.lineTo(xPos + size * 2, yPos + 40 - offset);
+                        ctx.lineTo(xPos + size, yPos + size * 0.6 + 40 - offset);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            t += 0.05;
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

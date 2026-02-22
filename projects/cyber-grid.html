@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Vector Patterns</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f4f4f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        canvas {
+            display: block;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+        }
+
+        .wireframe-mode canvas {
+            box-shadow: none;
+            border-radius: 0;
+            filter: invert(1);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="vectorCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('vectorCanvas');
+        const ctx = canvas.getContext('2d');
+        const isWireframe = new URLSearchParams(window.location.search).get('wireframe') === 'true';
+
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const colors = ['#FF3366', '#20A4F3', '#FFD33D', '#2EC4B6', '#1A1A1D'];
+
+        let t = 0;
+
+        function drawPolygon(x, y, radius, sides, rotation, color, outline) {
+            ctx.beginPath();
+            for (let i = 0; i < sides; i++) {
+                const angle = (i * 2 * Math.PI) / sides + rotation;
+                const px = x + Math.cos(angle) * radius;
+                const py = y + Math.sin(angle) * radius;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+
+            if (isWireframe || outline) {
+                ctx.strokeStyle = isWireframe ? '#000' : color;
+                ctx.lineWidth = isWireframe ? 1 : 4;
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
+        }
+
+        function animate() {
+            t += 0.01;
+            ctx.clearRect(0, 0, width, height);
+
+            ctx.fillStyle = isWireframe ? '#fff' : '#f4f4f9';
+            ctx.fillRect(0, 0, width, height);
+
+            const grid = 150;
+            const cols = Math.ceil(width / grid) + 1;
+            const rows = Math.ceil(height / grid) + 1;
+
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    const cx = x * grid;
+                    const cy = y * grid;
+
+                    const offset = (x + y) * 0.5;
+                    const rotation = t + offset;
+
+                    const shapeType = (x + y) % 3;
+                    const colorIndex = (x * y + Math.floor(t)) % colors.length;
+
+                    ctx.save();
+                    ctx.translate(cx, cy);
+
+                    const scale = Math.abs(Math.sin(t * 2 + offset)) * 0.5 + 0.5;
+                    ctx.scale(scale, scale);
+
+                    if (shapeType === 0) {
+                        drawPolygon(0, 0, grid * 0.4, 3, rotation, colors[colorIndex], false);
+                    } else if (shapeType === 1) {
+                        drawPolygon(0, 0, grid * 0.4, 4, -rotation, colors[(colorIndex + 1) % colors.length], false);
+                    } else {
+                        drawPolygon(0, 0, grid * 0.3, 30, rotation, colors[(colorIndex + 2) % colors.length], true);
+                    }
+
+                    ctx.restore();
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

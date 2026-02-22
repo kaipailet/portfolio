@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slow Motion Fractal</title>
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #030305;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .wireframe-mode canvas {
+            filter: invert(1);
+        }
+
+        .wireframe-mode body {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="fractalCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('fractalCanvas');
+        const ctx = canvas.getContext('2d');
+        const isWireframe = new URLSearchParams(window.location.search).get('wireframe') === 'true';
+
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let time = 0;
+
+        function drawFractal(x, y, radius, depth, angle, branchAngle) {
+            if (depth === 0) return;
+
+            const endX = x + Math.cos(angle) * radius;
+            const endY = y + Math.sin(angle) * radius;
+
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(endX, endY);
+
+            if (isWireframe) {
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 0.5;
+            } else {
+                ctx.strokeStyle = `hsla(${(time * 10 + depth * 30) % 360}, 80%, 60%, ${depth / 8})`;
+                ctx.lineWidth = depth * 0.5;
+                // Additive glow effect
+                ctx.shadowBlur = 5;
+                ctx.shadowColor = ctx.strokeStyle;
+            }
+
+            ctx.stroke();
+
+            // Next generation (recursive branching)
+            // The slow motion effect is driven by time slowly modifying the branch angle and scale
+            const newRadius = radius * (0.65 + Math.sin(time * 0.5 + depth * 0.1) * 0.05);
+
+            drawFractal(endX, endY, newRadius, depth - 1, angle + branchAngle, branchAngle);
+            drawFractal(endX, endY, newRadius, depth - 1, angle - branchAngle, branchAngle);
+        }
+
+        function animate() {
+            time += 0.002; // Very slow motion
+
+            // Clear with slight motion blur trail
+            ctx.fillStyle = isWireframe ? 'rgba(255, 255, 255, 0.2)' : 'rgba(3, 3, 5, 0.15)';
+            ctx.fillRect(0, 0, width, height);
+
+            const cx = width / 2;
+            const cy = height / 2;
+
+            // Slowly breathing fractal
+            const branchAngle = Math.PI / (4 + Math.sin(time) * 1.5);
+            const baseRadius = Math.min(width, height) * 0.2;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            // Slowly rotate the entire fractal
+            ctx.rotate(time * 0.1);
+
+            // Draw multiple roots starting from center
+            const roots = 6;
+            for (let i = 0; i < roots; i++) {
+                drawFractal(0, 0, baseRadius, 8, (Math.PI * 2 / roots) * i, branchAngle);
+            }
+
+            ctx.restore();
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

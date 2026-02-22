@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morphing Shapes | Kaleshwar Pandey</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #0d0d0d;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #ff00ff;
+            font-family: 'Outfit', sans-serif;
+            pointer-events: none;
+            mix-blend-mode: difference;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="controls">
+        <h1>Morphing Geometry</h1>
+        <p>Mathematical oscillations.</p>
+    </div>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let t = 0;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const params = new URLSearchParams(window.location.search);
+        const isWireframe = params.has('wireframe');
+
+        function drawShape(sides, radius, cx, cy, rotation, index) {
+            const gradient = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+            const dynamicHue = (t * 50) + (index * 25);
+            gradient.addColorStop(0, `hsl(${dynamicHue % 360}, 100%, 60%)`);
+            gradient.addColorStop(1, `hsl(${(dynamicHue + 60) % 360}, 100%, 50%)`);
+
+            ctx.beginPath();
+            for (let i = 0; i <= sides; i++) {
+                const angle = (i * 2 * Math.PI / sides) + rotation;
+
+                // New Unique Pattern: Complex Spiro-Morphing 
+                // Uses nested trig functions and index-based offsets for mathematical beauty
+                const waveX = Math.sin(t * 2 + i) * 20 + Math.cos(t * 4 + index) * 15;
+                const waveY = Math.cos(t * 2 + i) * 20 + Math.sin(t * 4 + index) * 15;
+
+                const x = cx + Math.cos(angle) * (radius + waveX);
+                const y = cy + Math.sin(angle) * (radius + waveY);
+
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.closePath();
+
+            // Dynamic color shift based on depth index and time
+
+            if (isWireframe) {
+                // Vibrant neon wireframe logic
+                ctx.strokeStyle = `hsl(${dynamicHue % 360}, 80%, 70%)`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                for (let i = 0; i <= sides; i++) {
+                    const angle = (i * 2 * Math.PI / sides) + rotation;
+                    const waveX = Math.sin(t * 2 + i) * 20 + Math.cos(t * 4 + index) * 15;
+                    const waveY = Math.cos(t * 2 + i) * 20 + Math.sin(t * 4 + index) * 15;
+                    const x = cx + Math.cos(angle) * (radius + waveX);
+                    const y = cy + Math.sin(angle) * (radius + waveY);
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2, 0, Math.PI * 2);
+                    ctx.fillStyle = '#fff';
+                    ctx.fill();
+                }
+            } else {
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Glowing holographic composite blending
+                ctx.globalCompositeOperation = 'lighter';
+
+                const fillGrad = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+                fillGrad.addColorStop(0, `hsla(${dynamicHue % 360}, 100%, 60%, 0.05)`);
+                fillGrad.addColorStop(1, `hsla(${(dynamicHue + 60) % 360}, 100%, 50%, 0.05)`);
+                ctx.fillStyle = fillGrad;
+                ctx.fill();
+                ctx.globalCompositeOperation = 'source-over';
+            }
+        }
+
+        function animate() {
+            ctx.fillStyle = 'rgba(13, 13, 13, 0.2)';
+            ctx.fillRect(0, 0, width, height);
+
+            t += 0.008;
+
+            // Render 12 complex interlocking geometric gears
+            const count = 12;
+            for (let i = 0; i < count; i++) {
+                drawShape(
+                    3 + (i % 5), // cycles through Triangles, Squares, Pentagons, Hexagons, Heptagons
+                    40 + i * 22, // Dense geometric nesting
+                    width / 2,
+                    height / 2,
+                    (t * (1 + (i * 0.2))) * (i % 2 === 0 ? 1 : -1), // Interlocking counter-rotation speeds
+                    i
+                );
+            }
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

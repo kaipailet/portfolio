@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plasma Sphere</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .wireframe-mode canvas {
+            filter: grayscale(100%) brightness(200%);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="plasmaCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('plasmaCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const isWireframe = urlParams.get('wireframe') === 'true';
+
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        let width, height;
+        let time = 0;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            ctx.translate(width / 2, height / 2); // Center origin
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // 3D Sphere geometry
+        const radius = Math.min(window.innerWidth, window.innerHeight) * 0.3;
+        const resolution = 40; // Number of longitudinal/latitudinal lines
+        const points = [];
+
+        // Generate points on a sphere
+        for (let lat = 0; lat <= resolution; lat++) {
+            const theta = lat * Math.PI / resolution;
+            const sinTheta = Math.sin(theta);
+            const cosTheta = Math.cos(theta);
+
+            for (let lon = 0; lon <= resolution; lon++) {
+                const phi = lon * 2 * Math.PI / resolution;
+                const sinPhi = Math.sin(phi);
+                const cosPhi = Math.cos(phi);
+
+                const x = cosPhi * sinTheta;
+                const y = cosTheta;
+                const z = sinPhi * sinTheta;
+
+                points.push({ x, y, z, lat, lon });
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.02;
+
+            if (isWireframe) {
+                ctx.fillStyle = '#000';
+                ctx.fillRect(-width / 2, -height / 2, width, height);
+                ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+                ctx.lineWidth = 1;
+            } else {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.1)'; // Trail effect
+                ctx.fillRect(-width / 2, -height / 2, width, height);
+            }
+
+            const projectedPoints = [];
+
+            // Displace and project points
+            for (let i = 0; i < points.length; i++) {
+                let p = points[i];
+
+                // 3D Noise function replacement (combining sine waves)
+                let noise = Math.sin(p.x * 5 + time) *
+                    Math.cos(p.y * 5 + time * 1.5) *
+                    Math.sin(p.z * 5 - time * 0.5);
+
+                if (isWireframe) noise *= 0.2; // Less distortion in wireframe
+
+                // Displace radius based on noise
+                let distRadius = radius * (1 + noise * 0.3);
+
+                let displacedX = p.x * distRadius;
+                let displacedY = p.y * distRadius;
+                let displacedZ = p.z * distRadius;
+
+                // Simple 3D Rotation (Y axis)
+                let rotY = time * 0.5;
+                let rx = displacedX * Math.cos(rotY) - displacedZ * Math.sin(rotY);
+                let rz = displacedZ * Math.cos(rotY) + displacedX * Math.sin(rotY);
+                displacedX = rx;
+                displacedZ = rz;
+
+                // Simple 3D Rotation (X axis)
+                let rotX = time * 0.3;
+                let ry = displacedY * Math.cos(rotX) - displacedZ * Math.sin(rotX);
+                let rz2 = displacedZ * Math.cos(rotX) + displacedY * Math.sin(rotX);
+                displacedY = ry;
+                displacedZ = rz2;
+
+                // Perspective projection
+                const fov = 400;
+                const scale = fov / (fov + displacedZ + radius * 2); // Push back
+                const projX = displacedX * scale;
+                const projY = displacedY * scale;
+
+                projectedPoints.push({ x: projX, y: projY, z: displacedZ, noise: noise });
+            }
+
+            // Draw points/lines
+            for (let i = 0; i < projectedPoints.length; i++) {
+                let p = projectedPoints[i];
+                let orig = points[i];
+
+                // Don't draw points too far back (simple culling)
+                if (orig.lat < resolution && orig.lon < resolution && p.z > -radius) {
+
+                    if (!isWireframe) {
+                        // Plasma color constrained to Toxic Acid Green
+                        const hue = (p.noise * 40 + time * 50 + 100) % 140;
+                        ctx.fillStyle = `hsla(${hue}, 100%, 60%, 0.8)`;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, isWireframe ? 1 : 2 + p.noise * 2, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Draw connecting lines for wireframe
+                    if (isWireframe) {
+                        let rightIdx = i + 1;
+                        let bottomIdx = i + (resolution + 1);
+
+                        ctx.beginPath();
+                        if (orig.lon < resolution) {
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(projectedPoints[rightIdx].x, projectedPoints[rightIdx].y);
+                        }
+                        if (orig.lat < resolution) {
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(projectedPoints[bottomIdx].x, projectedPoints[bottomIdx].y);
+                        }
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>

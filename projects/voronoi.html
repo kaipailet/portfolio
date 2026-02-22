@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Voronoi</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000
+        }
+
+        canvas {
+            display: block
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+    <script>
+        const c = document.getElementById('canvas');
+        const ctx = c.getContext('2d');
+        let w, h;
+        function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const points = [];
+        for (let i = 0; i < 20; i++) points.push({ x: Math.random(), y: Math.random(), vx: (Math.random() - .5) * 0.01, vy: (Math.random() - .5) * 0.01 });
+
+        function animate() {
+            const params = new URLSearchParams(window.location.search);
+            const isWireframe = params.has('wireframe');
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Update points
+            points.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > 1) p.vx *= -1;
+                if (p.y < 0 || p.y > 1) p.vy *= -1;
+            });
+
+            if (isWireframe) {
+                ctx.strokeStyle = '#fff';
+                points.forEach(p => {
+                    ctx.beginPath();
+                    ctx.arc(p.x * w, p.y * h, 3, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+                // Approximate Delaunay/Connection for wireframe look
+                ctx.beginPath();
+                ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                for (let i = 0; i < points.length; i++) {
+                    for (let j = i + 1; j < points.length; j++) {
+                        const dx = points[i].x - points[j].x;
+                        const dy = points[i].y - points[j].y;
+                        if (dx * dx + dy * dy < 0.1) {
+                            ctx.moveTo(points[i].x * w, points[i].y * h);
+                            ctx.lineTo(points[j].x * w, points[j].y * h);
+                        }
+                    }
+                }
+                ctx.stroke();
+            } else {
+                // Expensive pixel-based Voronoi for demo
+                // Optimize: Just draw points for low perf, but let's try conical gradients or just nearest neighbor
+                // Actually, for performance in JS without shaders, we'll cheat visually with large bubbles
+                points.forEach((p, i) => {
+                    const gradient = ctx.createRadialGradient(p.x * w, p.y * h, 0, p.x * w, p.y * h, h / 2);
+                    gradient.addColorStop(0, `hsla(${i % 2 === 0 ? 0 : 230}, 80%, 50%, 0.8)`); // Ruby & Sapphire
+                    gradient.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = gradient;
+                    ctx.fillRect(0, 0, w, h);
+                });
+                ctx.globalCompositeOperation = 'lighter'; // Additive blending
+            }
+            ctx.globalCompositeOperation = 'source-over';
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

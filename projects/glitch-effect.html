@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Glitch Effect</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000
+        }
+
+        canvas {
+            display: block
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+    <script>
+        const c = document.getElementById('canvas');
+        const ctx = c.getContext('2d');
+        let w, h;
+        function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Use a placeholder image or text
+        let t = 0;
+
+        function animate() {
+            const params = new URLSearchParams(window.location.search);
+            const isWireframe = params.has('wireframe');
+
+            // Draw base content
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.font = 'bold 100px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const text = "GLITCH";
+
+            if (isWireframe) {
+                ctx.strokeStyle = '#fff';
+                ctx.strokeText(text, w / 2, h / 2);
+                // Draw random glitch lines
+                if (Math.random() > 0.8) {
+                    const y = Math.random() * h;
+                    const hSlice = Math.random() * 50;
+                    ctx.strokeRect(w / 2 - 200 + (Math.random() - 0.5) * 20, y, 400, hSlice);
+
+                    // Noise lines
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(w, y);
+                    ctx.stroke();
+                }
+            } else {
+                // RGB Split
+                const shake = (Math.random() - 0.5) * 10;
+
+                ctx.fillStyle = '#ff0055';
+                ctx.fillText(text, w / 2 + 5 + shake, h / 2);
+
+                ctx.fillStyle = '#00ffff';
+                ctx.fillText(text, w / 2 - 5 + shake, h / 2);
+
+                ctx.fillStyle = '#f2f2f2';
+                ctx.fillText(text, w / 2, h / 2);
+
+                // Slice glitch
+                if (Math.random() > 0.9) {
+                    const y = Math.random() * h;
+                    const hSlice = Math.random() * 50 + 10;
+                    const offset = (Math.random() - 0.5) * 50;
+
+                    // Get slice data
+                    const imageData = ctx.getImageData(0, y, w, hSlice);
+                    ctx.putImageData(imageData, offset, y);
+
+                    // Add noise
+                    ctx.fillStyle = `rgba(${Math.random() * 255},${Math.random() * 255},${Math.random() * 255},0.5)`;
+                    ctx.fillRect(0, y, w, hSlice);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

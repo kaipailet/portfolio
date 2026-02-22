@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fractal Tree</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #f4ecdf;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .wireframe-mode {
+            background-color: #222;
+        }
+
+        .wireframe-mode canvas {
+            filter: grayscale(100%) invert(100%);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="treeCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const isWireframe = urlParams.get('wireframe') === 'true';
+
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        let width, height;
+        let time = 0;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function drawBranch(startX, startY, length, angle, depth) {
+            ctx.beginPath();
+            ctx.moveTo(startX, startY);
+
+            const endX = startX + length * Math.cos(angle);
+            const endY = startY + length * Math.sin(angle);
+            ctx.lineTo(endX, endY);
+
+            // Taper and color based on depth
+            if (isWireframe) {
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 1;
+            } else {
+                ctx.strokeStyle = depth < 3 ? `hsla(45, 100%, 50%, 0.8)` : `hsla(15, 100%, 40%, 0.9)`;
+                ctx.lineWidth = depth;
+            }
+
+            ctx.stroke();
+
+            if (depth === 0) return;
+
+            // Animate angles using sine wave to simulate wind (mimicking Cavalry's Noise modifier)
+            const wind = Math.sin(time + depth * 0.5) * 0.1;
+
+            // Recursive branching
+            drawBranch(endX, endY, length * 0.7, angle - Math.PI / 4 + wind, depth - 1);
+            drawBranch(endX, endY, length * 0.7, angle + Math.PI / 6 + wind, depth - 1);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.05;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // Draw base tree from bottom center
+            const startX = width / 2;
+            const startY = height;
+            const initialLength = Math.min(width, height) * 0.25;
+
+            drawBranch(startX, startY, initialLength, -Math.PI / 2, 9);
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>

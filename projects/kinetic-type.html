@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Kinetic Typography</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000
+        }
+
+        canvas {
+            display: block
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+    <script>
+        const c = document.getElementById('canvas');
+        const ctx = c.getContext('2d');
+        let w, h;
+
+        function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let time = 0;
+        const words = ["MOTION", "DESIGN", "FUTURE", "STYLE"];
+
+        function animate() {
+            const params = new URLSearchParams(window.location.search);
+            const isWireframe = params.has('wireframe');
+
+            ctx.fillStyle = 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.save();
+            ctx.translate(w / 2, h / 2);
+
+            for (let i = 0; i < 8; i++) {
+                ctx.save();
+                const angle = time * 0.5 + (i * 0.5);
+                const radius = 100 + Math.sin(time + i) * 50;
+
+                ctx.rotate(angle);
+                ctx.translate(radius, 0);
+
+                ctx.font = 'bold 60px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                if (isWireframe) {
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 1;
+                    ctx.strokeText(words[i % 4], 0, 0);
+
+                    // Draw layout box
+                    ctx.strokeStyle = 'rgba(255,0,0,0.5)';
+                    ctx.strokeRect(-100, -30, 200, 60);
+                } else {
+                    ctx.fillStyle = `hsl(45, ${70 + i * 5}%, ${40 + Math.sin(time * 2 + i) * 20}%)`;
+                    ctx.fillText(words[i % 4], 0, 0);
+                }
+
+                ctx.restore();
+            }
+
+            ctx.restore();
+            time += 0.02;
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Pulse</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #0d0d1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .wireframe-mode canvas {
+            filter: grayscale(100%) brightness(200%);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="pulseCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('pulseCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const isWireframe = urlParams.get('wireframe') === 'true';
+
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        let width, height;
+        let time = 0;
+        const rings = [];
+        const numRings = 15;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Initialize rings
+        for (let i = 0; i < numRings; i++) {
+            rings.push({
+                baseRadius: 20 + i * 30,
+                offset: i * 0.2, // Time offset for wave effect
+                hue: 310 + (i * 5) % 40 // Hot Pink pulse gradient
+            });
+        }
+
+        function drawShape(x, y, radius, points, rotation, isWireframeLocal) {
+            ctx.beginPath();
+            for (let i = 0; i < points; i++) {
+                const angle = (i / points) * Math.PI * 2 + rotation;
+                // Add some organic distortion
+                const distortion = isWireframeLocal ? 0 : Math.sin(angle * 5 + time) * 10;
+                const distRadius = radius + distortion;
+
+                const px = x + Math.cos(angle) * distRadius;
+                const py = y + Math.sin(angle) * distRadius;
+
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            time += 0.02;
+
+            // Clear with slight trailing effect
+            ctx.fillStyle = isWireframe ? '#0d0d1a' : 'rgba(13, 13, 26, 0.2)';
+            ctx.fillRect(0, 0, width, height);
+
+            const centerX = width / 2;
+            const centerY = height / 2;
+
+            // Draw rings back to front
+            for (let i = numRings - 1; i >= 0; i--) {
+                const ring = rings[i];
+
+                // Pulsate radius
+                const pulse = Math.sin(time * 2 - ring.offset) * 20;
+                const currentRadius = ring.baseRadius + pulse;
+
+                // Rotate over time
+                const rotation = time * 0.5 * (i % 2 === 0 ? 1 : -1);
+
+                drawShape(centerX, centerY, currentRadius, 8, rotation, isWireframe);
+
+                if (isWireframe) {
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                } else {
+                    // Neon glow effect (Linear Gradient over Pink)
+                    const pulseGrad = ctx.createLinearGradient(0, 0, width, height);
+                    pulseGrad.addColorStop(0, `hsl(${ring.hue}, 100%, 65%)`);
+                    pulseGrad.addColorStop(1, `hsl(${(ring.hue + 45) % 360}, 100%, 50%)`);
+                    ctx.strokeStyle = pulseGrad;
+                    ctx.lineWidth = 3;
+                    ctx.shadowBlur = 15;
+                    ctx.shadowColor = `hsl(${ring.hue}, 100%, 60%)`;
+                    ctx.stroke();
+
+                    // Reset shadow for next draw to prevent compound glow
+                    ctx.shadowBlur = 0;
+                }
+            }
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>

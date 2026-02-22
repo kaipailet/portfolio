@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Mesh Effect</title>
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #0b0f19;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        .wireframe-mode canvas {
+            filter: invert(1) grayscale(100%);
+        }
+
+        .wireframe-mode body {
+            background-color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="meshCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('meshCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            ctx.translate(width / 2, height / 2);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const isWireframe = new URLSearchParams(window.location.search).get('wireframe') === 'true';
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        const cols = 35;
+        const rows = 25;
+        const scale = 50;
+        let time = 0;
+
+        function project(x, y, z) {
+            const fov = 350;
+            const distance = 800;
+            const zOff = z + distance;
+            // Prevent division by zero
+            if (zOff <= 0) return { x: 0, y: 0, visible: false };
+            const px = (x * fov) / zOff;
+            const py = (y * fov) / zOff;
+            return { x: px, y: py, visible: true };
+        }
+
+        function animate() {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.fillStyle = isWireframe ? '#ffffff' : 'rgba(11, 15, 25, 0.4)'; // trails!
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.translate(width / 2, height * 0.3); // center and push back Y
+
+            ctx.lineWidth = isWireframe ? 1 : 2;
+
+            if (!isWireframe) {
+                ctx.shadowBlur = 15;
+                ctx.globalCompositeOperation = 'lighter';
+            }
+
+            const terrain = [];
+            for (let y = 0; y < rows; y++) {
+                terrain[y] = [];
+                for (let x = 0; x < cols; x++) {
+                    const nx = (x - cols / 2);
+                    const ny = (y - rows / 2);
+                    // Central ridge undulating, classic retro aesthetic
+                    const dist = Math.sqrt(nx * nx * 0.5 + ny * ny);
+                    const z = Math.sin(dist * 0.4 - time * 2) * 50 + Math.cos(nx * 0.3 + time) * 30;
+                    terrain[y][x] = { x: nx * scale, y: ny * scale, z: z };
+                }
+            }
+
+            // Draw lines
+            for (let y = 0; y < rows - 1; y++) {
+                for (let x = 0; x < cols - 1; x++) {
+                    // rotate terrain slightly on X axis for perspective
+                    const angleX = Math.PI * 0.35;
+
+                    const p1 = terrain[y][x];
+                    const p2 = terrain[y][x + 1];
+                    const p3 = terrain[y + 1][x];
+
+                    // simple rotation around X axis manually
+                    const rotX1 = p1.y * Math.cos(angleX) - p1.z * Math.sin(angleX);
+                    const rotZ1 = p1.y * Math.sin(angleX) + p1.z * Math.cos(angleX);
+                    const rotX2 = p2.y * Math.cos(angleX) - p2.z * Math.sin(angleX);
+                    const rotZ2 = p2.y * Math.sin(angleX) + p2.z * Math.cos(angleX);
+                    const rotX3 = p3.y * Math.cos(angleX) - p3.z * Math.sin(angleX);
+                    const rotZ3 = p3.y * Math.sin(angleX) + p3.z * Math.cos(angleX);
+
+                    // project to 2D
+                    const proj1 = project(p1.x, rotX1 + 250, rotZ1 - 300);
+                    const proj2 = project(p2.x, rotX2 + 250, rotZ2 - 300);
+                    const proj3 = project(p3.x, rotX3 + 250, rotZ3 - 300);
+
+                    if (!proj1.visible || !proj2.visible || !proj3.visible) continue;
+
+                    ctx.beginPath();
+
+                    if (!isWireframe) {
+                        // Depth-based neon color
+                        const depthHue = 200 + p1.z * 1.5 - (y * 2);
+                        ctx.strokeStyle = `hsla(${depthHue}, 100%, 65%, ${1 - (y / rows)})`;
+                        ctx.shadowColor = `hsla(${depthHue}, 100%, 50%, 0.5)`;
+                    } else {
+                        ctx.strokeStyle = '#000000';
+                    }
+
+                    ctx.moveTo(proj1.x, proj1.y);
+                    ctx.lineTo(proj2.x, proj2.y);
+                    ctx.lineTo(proj3.x, proj3.y);
+                    ctx.stroke();
+                }
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            time += 0.02;
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>

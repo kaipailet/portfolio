@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Spirograph</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000
+        }
+
+        canvas {
+            display: block
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+    <script>
+        const c = document.getElementById('canvas');
+        const ctx = c.getContext('2d');
+        let w, h;
+        function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let t = 0;
+
+        function animate() {
+            const params = new URLSearchParams(window.location.search);
+            const isWireframe = params.has('wireframe');
+
+            ctx.fillStyle = isWireframe ? '#000' : 'rgba(0,0,0,0.05)';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.translate(w / 2, h / 2);
+
+            const R = 150;
+            const r = 52;
+            const d = 60;
+
+            ctx.beginPath();
+            for (let i = 0; i < Math.PI * 2; i += 0.01) {
+                const angle = i + t;
+                // Hypotrochoid formula
+                const x = (R - r) * Math.cos(angle) + d * Math.cos(((R - r) / r) * angle);
+                const y = (R - r) * Math.sin(angle) - d * Math.sin(((R - r) / r) * angle);
+
+                if (i == 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+
+            if (isWireframe) {
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Show the rolling circles
+                const angle = t;
+                const cx = (R - r) * Math.cos(angle);
+                const cy = (R - r) * Math.sin(angle);
+
+                ctx.beginPath();
+                ctx.arc(0, 0, R, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                ctx.stroke();
+
+                // Pen point
+                const px = cx + d * Math.cos(((R - r) / r) * angle);
+                const py = cy - d * Math.sin(((R - r) / r) * angle); // Sign flip for inner
+
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.lineTo(px, py);
+                ctx.strokeStyle = 'red';
+                ctx.stroke();
+
+            } else {
+                ctx.strokeStyle = `hsl(260, 100%, ${50 + Math.sin(t * 2) * 15}%)`; // Lavender Violet
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            ctx.translate(-w / 2, -h / 2);
+
+            t += 0.05;
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

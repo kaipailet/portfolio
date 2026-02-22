@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Reaction Diffusion</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #000
+        }
+
+        canvas {
+            display: block
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="canvas"></canvas>
+    <script>
+        const c = document.getElementById('canvas');
+        const ctx = c.getContext('2d');
+        let w, h;
+        function resize() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let t = 0;
+
+        function animate() {
+            const params = new URLSearchParams(window.location.search);
+            const isWireframe = params.has('wireframe');
+
+            // Simulating the visual look without the expensive pixel array math for smooth frame rate
+            ctx.fillStyle = isWireframe ? '#000' : 'rgba(0,0,0,0.1)';
+            ctx.fillRect(0, 0, w, h);
+
+            const cx = w / 2;
+            const cy = h / 2;
+
+            for (let i = 0; i < 50; i++) {
+                const angle = i * 0.5 + t;
+                const r = 100 + Math.sin(t * 2 + i) * 50;
+                const x = cx + Math.cos(angle) * r;
+                const y = cy + Math.sin(angle) * r;
+
+                ctx.beginPath();
+                if (isWireframe) {
+                    ctx.strokeStyle = '#fff';
+                    ctx.rect(x - 10, y - 10, 20, 20);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = `hsl(220, 100%, ${40 + Math.sin(t + i) * 20}%)`; // Deep Sea Blue variations
+                    ctx.arc(x, y, 20 + Math.sin(t * 3) * 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.filter = "blur(10px) contrast(200%)"; // The "Goop" effect
+                }
+            }
+            ctx.filter = "none";
+
+            t += 0.02;
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

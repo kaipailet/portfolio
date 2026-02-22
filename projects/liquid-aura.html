@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liquid Aura Mesh</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #0d0e15;
+            font-family: 'Inter', sans-serif;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: block;
+            z-index: 1;
+        }
+
+        .glass-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 380px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4);
+            z-index: 2;
+            color: #fff;
+            text-align: center;
+        }
+
+        .glass-card h1 {
+            margin: 0 0 10px;
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        .glass-card p {
+            margin: 0 0 30px;
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.5;
+            font-weight: 300;
+        }
+
+        .glass-button {
+            display: inline-block;
+            padding: 12px 30px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #0d0e15;
+            text-decoration: none;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .glass-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px rgba(255, 255, 255, 0.3);
+            background: #fff;
+        }
+
+        .wireframe-mode canvas {
+            display: none;
+        }
+
+        .wireframe-mode .glass-card {
+            background: #fff;
+            border: 1px solid #000;
+            box-shadow: none;
+            color: #000;
+        }
+
+        .wireframe-mode .glass-card p {
+            color: #333;
+        }
+
+        .wireframe-mode .glass-button {
+            background: #000;
+            color: #fff;
+            box-shadow: none;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="meshCanvas"></canvas>
+
+    <div class="glass-card">
+        <h1>Liquid Aura</h1>
+        <p>A mesmerizing fusion of abstract mesh gradients and modern glassmorphism UI, inspired by Dribbble aesthetics.
+        </p>
+        <a href="#" class="glass-button">Enter Experience</a>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('meshCanvas');
+        const ctx = canvas.getContext('2d');
+        const isWireframe = new URLSearchParams(window.location.search).get('wireframe') === 'true';
+
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        let width, height;
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Orbs definitions
+        const orbs = [
+            { x: 0.2, y: 0.2, vx: 0.002, vy: 0.0015, rad: 0.6, color: [79, 70, 229] },   // Deep Violet
+            { x: 0.8, y: 0.3, vx: -0.0015, vy: 0.002, rad: 0.5, color: [236, 72, 153] }, // Hot Pink
+            { x: 0.5, y: 0.8, vx: 0.002, vy: -0.001, rad: 0.7, color: [249, 115, 22] },  // Sunset Orange
+            { x: 0.1, y: 0.8, vx: 0.001, vy: -0.002, rad: 0.5, color: [6, 182, 212] }    // Ocean Cyan
+        ];
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            orbs.forEach(orb => {
+                // Update positions
+                orb.x += orb.vx;
+                orb.y += orb.vy;
+
+                // Bounce off edges (soft boundaries)
+                if (orb.x <= -0.2 || orb.x >= 1.2) orb.vx *= -1;
+                if (orb.y <= -0.2 || orb.y >= 1.2) orb.vy *= -1;
+
+                // Draw radial gradient orb
+                const cx = orb.x * width;
+                const cy = orb.y * height;
+                const radius = orb.rad * Math.max(width, height);
+
+                const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+                gradient.addColorStop(0, `rgba(${orb.color[0]}, ${orb.color[1]}, ${orb.color[2]}, 0.8)`);
+                gradient.addColorStop(0.5, `rgba(${orb.color[0]}, ${orb.color[1]}, ${orb.color[2]}, 0.4)`);
+                gradient.addColorStop(1, `rgba(${orb.color[0]}, ${orb.color[1]}, ${orb.color[2]}, 0)`);
+
+                ctx.fillStyle = gradient;
+
+                // Additive blending for gorgeous light mixing
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.globalCompositeOperation = 'source-over'; // Reset blend mode
+
+            requestAnimationFrame(animate);
+        }
+
+        if (!isWireframe) {
+            animate();
+        }
+    </script>
+</body>
+
+</html>

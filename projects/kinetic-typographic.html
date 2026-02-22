@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kinetic Typographic Space</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&display=swap" rel="stylesheet">
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #fceceb;
+            font-family: 'Syncopate', sans-serif;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .wireframe-mode canvas {
+            filter: invert(1);
+            border: 1px solid #000;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="kineticCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('kineticCanvas');
+        const ctx = canvas.getContext('2d');
+        const isWireframe = new URLSearchParams(window.location.search).get('wireframe') === 'true';
+
+        let width, height;
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let time = 0;
+        const textStr = "KINETIC";
+
+        function animate() {
+            ctx.fillStyle = isWireframe ? '#ffffff' : '#fceceb';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.font = `800 ${height * 0.15}px Syncopate`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const lines = 12;
+            const spacing = height / (lines - 2);
+
+            for (let i = -2; i < lines + 2; i++) {
+                ctx.save();
+                // Vertical position with a slow scrolling effect
+                const yPos = (i * spacing) + (time * 50) % spacing;
+
+                // Calculate horizontal displacement using sine waves
+                const phase = time * 2 + i * 0.4;
+                const xOffset = Math.sin(phase) * (width * 0.1);
+
+                // Color switching for a dynamic retro/modern feel
+                if (i % 2 === 0) {
+                    ctx.fillStyle = isWireframe ? '#000000' : '#111111';
+                } else {
+                    ctx.fillStyle = isWireframe ? '#666666' : '#e63946';
+                }
+
+                // Add scale/squash effect based on position
+                const squish = 1 + Math.sin(phase) * 0.2;
+
+                ctx.translate(width / 2 + xOffset, yPos);
+                ctx.scale(1, squish);
+
+                // Draw text
+                if (isWireframe) {
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 2;
+                    ctx.strokeText(textStr, 0, 0);
+                } else {
+                    ctx.fillText(textStr, 0, 0);
+                }
+                ctx.restore();
+            }
+
+            time += 0.016;
+            requestAnimationFrame(animate);
+        }
+
+        // Wait for font to load before animating
+        document.fonts.ready.then(() => {
+            animate();
+        });
+    </script>
+</body>
+
+</html>

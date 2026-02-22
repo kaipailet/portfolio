@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cybernetic Terrain</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #03080c;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        canvas {
+            display: block;
+            filter: drop-shadow(0 0 10px #0ff);
+        }
+
+        .wireframe-mode canvas {
+            filter: none;
+        }
+
+        .wireframe-mode body {
+            background-color: #222;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="terrainCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('terrainCanvas');
+        const ctx = canvas.getContext('2d');
+        const isWireframe = new URLSearchParams(window.location.search).get('wireframe') === 'true';
+
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        const width = canvas.width = window.innerWidth;
+        const height = canvas.height = window.innerHeight;
+
+        const cols = 40;
+        const rows = 30;
+        const sclX = width / cols;
+        const sclY = height * 0.8 / rows;
+
+        let flying = 0;
+        const terrain = [];
+
+        // Simplified Perlin noise approximation using sine waves
+        function noise(x, y) {
+            return Math.sin(x * 0.2) * Math.cos(y * 0.2) * 50 + Math.sin(x * 0.5 + y * 0.5) * 20;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            flying -= 0.1;
+
+            ctx.clearRect(0, 0, width, height);
+
+            ctx.strokeStyle = isWireframe ? '#fff' : 'rgba(0, 255, 0, 0.7)'; // Matrix Green
+            ctx.lineWidth = 1.5;
+            if (!isWireframe) {
+                // Add a cool overlay grid fade effect
+                const gradient = ctx.createLinearGradient(0, height, 0, 0);
+                gradient.addColorStop(0, '#0f0');
+                gradient.addColorStop(0.5, 'rgba(0,255,0,0.2)');
+                gradient.addColorStop(1, 'transparent');
+                ctx.strokeStyle = gradient;
+            }
+
+            // Pseudo-3D drawing (Isometric projection)
+            ctx.save();
+            ctx.translate(width / 2, height / 2 + 100);
+            ctx.scale(1, 0.5); // Flattening for perspective
+            ctx.rotate(Math.PI / 4); // Rotating grid
+
+            for (let y = 0; y < rows - 1; y++) {
+                ctx.beginPath();
+                for (let x = 0; x < cols; x++) {
+                    // Current Row
+                    let px1 = (x - cols / 2) * sclX;
+                    let py1 = (y - rows / 2) * sclX;
+                    let pz1 = noise(x, y + flying);
+
+                    // Next row
+                    let px2 = px1;
+                    let py2 = py1 + sclX;
+                    let pz2 = noise(x, y + 1 + flying);
+
+                    // Create polygons
+                    if (x === 0) ctx.moveTo(px1, py1 - pz1);
+                    else ctx.lineTo(px1, py1 - pz1);
+
+                    ctx.lineTo(px2, py2 - pz2);
+                    ctx.lineTo(px1, py1 - pz1); // Connect back to draw triangles
+                }
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        animate();
+    </script>
+</body>
+
+</html>

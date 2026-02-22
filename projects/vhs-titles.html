@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Infinite Geometric Loops</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #0d0e15;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+
+        canvas {
+            display: block;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.2);
+            border-radius: 50%;
+        }
+
+        .wireframe-mode canvas {
+            filter: grayscale(1) invert(1);
+            box-shadow: none;
+            border-radius: 0;
+        }
+
+        .wireframe-mode body {
+            background-color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="loopCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('loopCanvas');
+        const ctx = canvas.getContext('2d');
+        const isWireframe = new URLSearchParams(window.location.search).get('wireframe') === 'true';
+
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        // Circular canvas
+        const size = Math.min(window.innerWidth, window.innerHeight) * 0.9;
+        canvas.width = size;
+        canvas.height = size;
+
+        let time = 0;
+        const shapesCount = 40;
+
+        function animate() {
+            ctx.fillStyle = isWireframe ? 'rgba(255,255,255,0.1)' : 'rgba(13, 14, 21, 0.15)';
+            ctx.fillRect(0, 0, size, size);
+
+            time += 0.02;
+
+            const cx = size / 2;
+            const cy = size / 2;
+
+            for (let i = 0; i < shapesCount; i++) {
+                const radius = (i * 10 + time * 50) % (size / 1.5);
+                const angleOffset = (i * 0.1) + time * 0.5;
+                const sides = 3 + Math.floor((i % 5));
+
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(angleOffset * (i % 2 === 0 ? 1 : -1));
+
+                ctx.beginPath();
+                for (let j = 0; j <= sides; j++) {
+                    const angle = (j * 2 * Math.PI) / sides;
+                    const px = Math.cos(angle) * radius;
+                    const py = Math.sin(angle) * radius;
+                    if (j === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.closePath();
+
+                if (isWireframe) {
+                    ctx.strokeStyle = '#000';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                } else {
+                    const hue = (i * 10 - time * 50) % 360;
+                    ctx.strokeStyle = `hsla(${hue}, 100%, 65%, ${1 - radius / (size / 1.5)})`;
+                    ctx.lineWidth = 2 + (radius / 100);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+</body>
+
+</html>

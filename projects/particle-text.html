@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Particle Text</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #111;
+        }
+
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        .wireframe-mode canvas {
+            filter: grayscale(100%) brightness(200%);
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="particleCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const isWireframe = urlParams.get('wireframe') === 'true';
+
+        if (isWireframe) document.body.classList.add('wireframe-mode');
+
+        let width, height;
+        let particles = [];
+        let textCoordinates = [];
+
+        // Mouse interaction
+        const mouse = { x: null, y: null, radius: 100 };
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        window.addEventListener('mouseleave', () => {
+            mouse.x = null;
+            mouse.y = null;
+        });
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            init();
+        }
+        window.addEventListener('resize', resize);
+
+        class Particle {
+            constructor(x, y) {
+                this.x = Math.random() * width; // Start randomly
+                this.y = Math.random() * height;
+                this.baseX = x; // Target position
+                this.baseY = y;
+                this.size = isWireframe ? 1 : Math.random() * 2 + 1;
+                this.density = (Math.random() * 30) + 1;
+            }
+
+            draw() {
+                ctx.fillStyle = isWireframe ? '#fff' : 'rgba(255, 150, 50, 0.8)'; // Ember Orange Particles
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            update() {
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                let forceDirectionX = dx / distance;
+                let forceDirectionY = dy / distance;
+                let maxDistance = mouse.radius;
+                let force = (maxDistance - distance) / maxDistance;
+                let directionX = forceDirectionX * force * this.density;
+                let directionY = forceDirectionY * force * this.density;
+
+                // Repel from mouse
+                if (distance < mouse.radius && mouse.x !== null) {
+                    this.x -= directionX;
+                    this.y -= directionY;
+                } else {
+                    // Return to base position
+                    if (this.x !== this.baseX) {
+                        let dx = this.x - this.baseX;
+                        this.x -= dx / 10;
+                    }
+                    if (this.y !== this.baseY) {
+                        let dy = this.y - this.baseY;
+                        this.y -= dy / 10;
+                    }
+                }
+            }
+        }
+
+        function init() {
+            particles = [];
+            textCoordinates = [];
+
+            // Draw text to canvas to extract pixels
+            ctx.fillStyle = 'white';
+            const fontSize = Math.min(width / 5, 200);
+            ctx.font = `bold ${fontSize}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('MOTION', width / 2, height / 2 - fontSize / 2);
+            ctx.fillText('DESIGN', width / 2, height / 2 + fontSize / 2);
+
+            // Extract pixel data
+            const textData = ctx.getImageData(0, 0, width, height);
+
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Step through pixels (skip some for performance)
+            const step = isWireframe ? 6 : 4;
+            for (let y = 0; y < textData.height; y += step) {
+                for (let x = 0; x < textData.width; x += step) {
+                    // Check alpha value of pixel
+                    if (textData.data[(y * 4 * textData.width) + (x * 4) + 3] > 128) {
+                        particles.push(new Particle(x, y));
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].draw();
+                particles[i].update();
+            }
+
+            // Only draw lines if we aren't in wireframe (too dense otherwise, or adjust distance)
+            if (!isWireframe) {
+                connect();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function connect() {
+            let opacityValue = 1;
+            for (let a = 0; a < particles.length; a++) {
+                for (let b = a; b < particles.length; b++) {
+                    let dx = particles[a].x - particles[b].x;
+                    let dy = particles[a].y - particles[b].y;
+                    let distance = dx * dx + dy * dy;
+
+                    if (distance < 600) { // Distance to connect
+                        opacityValue = 1 - (distance / 600);
+                        ctx.strokeStyle = `hsla(20, 100%, 60%, ${opacityValue})`; // Ember Orange Glowing Lines
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particles[a].x, particles[a].y);
+                        ctx.lineTo(particles[b].x, particles[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        resize();
+        animate();
+    </script>
+</body>
+
+</html>
