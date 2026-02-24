@@ -39,9 +39,20 @@ document.addEventListener('DOMContentLoaded', () => {
         el.addEventListener('mouseleave', () => document.body.classList.remove('hover-target'));
     });
 
+    // Global pause for heavy canvases when off-screen
+    let isBgVisible = true;
+    let isHeroVisible = true;
+    const canvasObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.target.id === 'bg-canvas') isBgVisible = entry.isIntersecting;
+            if (entry.target.id === 'hero-text-canvas') isHeroVisible = entry.isIntersecting;
+        });
+    }, { rootMargin: '100px' });
+
     // Sophisticated Background Animation (Flow Field)
     const canvas = document.getElementById('bg-canvas');
     if (canvas) {
+        canvasObserver.observe(canvas);
         const ctx = canvas.getContext('2d');
         let width, height;
         let particles = [];
@@ -72,6 +83,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let lastDraw = 0;
         function draw(time) {
+            if (!isBgVisible) {
+                requestAnimationFrame(draw);
+                return;
+            }
             // Cap at ~30 FPS for background to save CPU/GPU overhead
             if (time - lastDraw < 33) {
                 requestAnimationFrame(draw);
@@ -317,6 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Hero Particle Text
     const heroTextCanvas = document.getElementById('hero-text-canvas');
     if (heroTextCanvas) {
+        canvasObserver.observe(heroTextCanvas);
         const htx = heroTextCanvas.getContext('2d', { willReadFrequently: true });
         let hWidth, hHeight;
         let textParticles = [];
@@ -430,6 +446,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.fonts.ready.then(initHeroText);
 
         function animateHeroText() {
+            if (!isHeroVisible) {
+                requestAnimationFrame(animateHeroText);
+                return;
+            }
             htx.clearRect(0, 0, hWidth, hHeight);
             for (let i = 0; i < textParticles.length; i++) {
                 textParticles[i].draw();
@@ -438,12 +458,16 @@ document.addEventListener('DOMContentLoaded', () => {
             // Add slight glowing lines between very close text particles
             let opacityValue = 1;
             for (let a = 0; a < textParticles.length; a++) {
-                for (let b = a; b < textParticles.length; b++) {
+                for (let b = a + 1; b < textParticles.length; b++) { // Optimized to b = a + 1
                     let dx = textParticles[a].x - textParticles[b].x;
+                    if (Math.abs(dx) > 11) continue; // Bounding box bailout
+                    
                     let dy = textParticles[a].y - textParticles[b].y;
-                    let distance = dx * dx + dy * dy;
-                    if (distance < 120) { // Shorter connection distance for clearer text
-                        opacityValue = 1 - (distance / 120);
+                    if (Math.abs(dy) > 11) continue; // Bounding box bailout
+                    
+                    let distanceSq = dx * dx + dy * dy;
+                    if (distanceSq < 120) { // Shorter connection distance for clearer text
+                        opacityValue = 1 - (distanceSq / 120);
                         htx.strokeStyle = `rgba(255, 255, 255, ${opacityValue * 0.15})`; // White glowing lines
                         htx.lineWidth = 0.8;
                         htx.beginPath();
